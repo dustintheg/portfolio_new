@@ -26,6 +26,30 @@ export function CoverGrid({ projects }: { projects: Project[] }) {
   );
 }
 
+function CreativeCard({ project }: { project: Project }) {
+  if (!project.image) return null;
+
+  return (
+    <article className="creative-card">
+      <div className="creative-media">
+        <img src={project.image} alt={project.title} width={1273} height={1800} loading="lazy" />
+      </div>
+      <div className="creative-meta">
+        <h3>{project.title}</h3>
+        <span>{project.category}</span>
+      </div>
+    </article>
+  );
+}
+
+export function CreativeList({ projects }: { projects: Project[] }) {
+  return (
+    <div className="creative-grid">
+      {projects.map((project) => <CreativeCard key={project.slug} project={project} />)}
+    </div>
+  );
+}
+
 function ProjectRow({ project, index }: { project: Project; index: number }) {
   const content = (
     <>
@@ -41,14 +65,6 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
   }
 
   return <Link className="project-row" href={'/projects/' + project.slug}>{content}</Link>;
-}
-
-export function CreativeList({ projects }: { projects: Project[] }) {
-  return (
-    <div className="creative-list">
-      {projects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}
-    </div>
-  );
 }
 
 export function AppList({ project }: { project: Project }) {
