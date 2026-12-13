@@ -2,11 +2,31 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, useTexture } from '@react-three/drei';
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 
 const ASSET_BASE = '/portfolio_new/assets/images/';
+
+class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('3D viewer failed to initialize:', error);
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <div className="viewer-fallback">3D-Ansicht nicht verfügbar</div>;
+    }
+    return this.props.children;
+  }
+}
+
 
 type MotionHandlers = {
   onPointerDown: (event: ThreeEvent<PointerEvent>) => void;
@@ -202,8 +222,9 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
   }, []);
 
   return (
-    <div className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
-      <Canvas
+    <ViewerErrorBoundary>
+      <div className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
+        <Canvas
         dpr={[1, 2]}
         camera={{ fov: 45, position: [0, 0.5, 10] }}
         gl={{ antialias: true, alpha: true }}
@@ -219,8 +240,9 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
         <spotLight intensity={2.5} position={[5, 10, 10]} castShadow shadow-mapSize={[1024, 1024]} />
         <pointLight color="#D4AF37" intensity={0.8} position={[-8, -2, 5]} />
         <directionalLight intensity={0.9} position={[0, 5, -10]} />
-        <Scene variant={variant} enabled={enabled} />
-      </Canvas>
-    </div>
+          <Scene variant={variant} enabled={enabled} />
+        </Canvas>
+      </div>
+    </ViewerErrorBoundary>
   );
 }
