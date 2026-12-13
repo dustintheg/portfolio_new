@@ -1,47 +1,60 @@
 import Link from 'next/link';
 import type { Project } from '../data/projects';
 
-function CardImage({ project }: { project: Project }) {
-  if (!project.image) return null;
-  const isCreative = project.kind === 'creative';
+function CoverCard({ project }: { project: Project }) {
+  if (!project.image || !project.external) return null;
   return (
-    <img
-      src={project.image}
-      alt={project.title}
-      width={isCreative ? 1273 : 1200}
-      height={isCreative ? 1800 : 1200}
-      loading="lazy"
-    />
-  );
-}
-
-function CardLink({ project, children }: { project: Project; children: React.ReactNode }) {
-  if (project.external) {
-    return <a href={project.external} target="_blank" rel="noreferrer">{children}</a>;
-  }
-  return <Link href={'/projects/' + project.slug}>{children}</Link>;
-}
-
-export function WorkCard({ project }: { project: Project }) {
-  return (
-    <article className={'project-card project-' + project.kind}>
-      <CardLink project={project}>
-        <div className="project-media">
-          {project.image ? <CardImage project={project} /> : <div className="project-media-placeholder"><span>3D object</span></div>}
+    <article className="cover-card">
+      <a href={project.external} target="_blank" rel="noreferrer">
+        <div className="cover-media">
+          <img src={project.image} alt={project.title} width={1200} height={1200} loading="lazy" />
         </div>
-        <div className="project-card-meta">
+        <div className="cover-meta">
           <h3>{project.title}</h3>
-          <p>{project.category}</p>
+          <span aria-hidden="true">↗</span>
         </div>
-      </CardLink>
+      </a>
     </article>
   );
 }
 
-export function WorkGrid({ projects }: { projects: Project[] }) {
+export function CoverGrid({ projects }: { projects: Project[] }) {
   return (
-    <div className="work-grid">
-      {projects.map((project) => <WorkCard key={project.slug} project={project} />)}
+    <div className="cover-grid">
+      {projects.map((project) => <CoverCard key={project.slug} project={project} />)}
+    </div>
+  );
+}
+
+function ProjectRow({ project, index }: { project: Project; index: number }) {
+  const content = (
+    <>
+      <span className="list-number">{String(index + 1).padStart(2, '0')}</span>
+      <span className="list-title">{project.title}</span>
+      <span className="list-discipline">{project.category}</span>
+      <span className="list-arrow" aria-hidden="true">↗</span>
+    </>
+  );
+
+  if (project.external) {
+    return <a className="project-row" href={project.external} target="_blank" rel="noreferrer">{content}</a>;
+  }
+
+  return <Link className="project-row" href={'/projects/' + project.slug}>{content}</Link>;
+}
+
+export function CreativeList({ projects }: { projects: Project[] }) {
+  return (
+    <div className="creative-list">
+      {projects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}
+    </div>
+  );
+}
+
+export function AppList({ project }: { project: Project }) {
+  return (
+    <div className="app-list">
+      <ProjectRow project={project} index={0} />
     </div>
   );
 }
