@@ -1,5 +1,13 @@
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ObjectViewer } from '../components/ObjectViewer';
+
+const ObjectViewer = dynamic(
+  () => import('../components/ObjectViewer').then((module) => module.ObjectViewer),
+  {
+    ssr: false,
+    loading: () => <div className="viewer-shell viewer-loading">3D-Ansicht wird geladen</div>
+  }
+);
 import { ThemeToggle } from '../components/ThemeToggle';
 import { AppList, CoverGrid, CreativeList } from '../components/WorkGrid';
 import { appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
