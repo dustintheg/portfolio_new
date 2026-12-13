@@ -1,0 +1,226 @@
+'use client';
+
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { ContactShadows, useTexture } from '@react-three/drei';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
+
+const ASSET_BASE = '/portfolio_new/assets/images/';
+
+type MotionHandlers = {
+  onPointerDown: (event: ThreeEvent<PointerEvent>) => void;
+  onPointerMove: (event: ThreeEvent<PointerEvent>) => void;
+  onPointerUp: (event: ThreeEvent<PointerEvent>) => void;
+  onPointerCancel: () => void;
+};
+
+function useSculptureMotion(
+  ref: React.MutableRefObject<THREE.Group | null>,
+  enabled: boolean,
+  baseRotation: [number, number, number]
+): MotionHandlers {
+  const drag = useRef({ active: false, x: 0, y: 0 });
+
+  useFrame((state, delta) => {
+    if (!ref.current) return;
+    if (enabled && !drag.current.active) ref.current.rotation.y += delta * 0.18;
+
+    const targetX = baseRotation[0] + (enabled ? state.pointer.y * 0.035 : 0);
+    const targetZ = baseRotation[2] + (enabled ? -state.pointer.x * 0.025 : 0);
+    ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, targetX, 0.04);
+    ref.current.rotation.z = THREE.MathUtils.lerp(ref.current.rotation.z, targetZ, 0.04);
+  });
+
+  return {
+    onPointerDown: (event) => {
+      event.stopPropagation();
+      drag.current = {
+        active: true,
+        x: event.nativeEvent.clientX,
+        y: event.nativeEvent.clientY
+      };
+    },
+    onPointerMove: (event) => {
+      if (!drag.current.active || !ref.current) return;
+      const dx = event.nativeEvent.clientX - drag.current.x;
+      const dy = event.nativeEvent.clientY - drag.current.y;
+      ref.current.rotation.y += dx * 0.005;
+      ref.current.rotation.x += dy * 0.005;
+      drag.current = {
+        active: true,
+        x: event.nativeEvent.clientX,
+        y: event.nativeEvent.clientY
+      };
+    },
+    onPointerUp: () => {
+      drag.current.active = false;
+    },
+    onPointerCancel: () => {
+      drag.current.active = false;
+    }
+  };
+}
+
+function TextureSetup({ textures }: { textures: THREE.Texture[] }) {
+  useEffect(() => {
+    textures.forEach((texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      texture.needsUpdate = true;
+    });
+  }, [textures]);
+  return null;
+}
+
+function GoldAward({ enabled }: { enabled: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const textures = useTexture({
+    frame: ASSET_BASE + 'rahmen.jpg',
+    plaque: ASSET_BASE + 'goldplatte.png',
+    back: ASSET_BASE + 'goldplattehinten.jpg'
+  });
+  const motion = useSculptureMotion(group, enabled, [0.1, -0.3, 0]);
+
+  return (
+    <group ref={group} position={[-2.5, 0.42, 0]} rotation={[0.1, -0.3, 0]} {...motion}>
+      <TextureSetup textures={[textures.frame, textures.plaque, textures.back]} />
+      <mesh position={[0, 2.1, 0.15]}>
+        <boxGeometry args={[3.5, 0.3, 0.3]} />
+        <meshBasicMaterial map={textures.frame} color="#ffffff" />
+      </mesh>
+      <mesh position={[0, -2.1, 0.15]}>
+        <boxGeometry args={[3.5, 0.3, 0.3]} />
+        <meshBasicMaterial map={textures.frame} color="#ffffff" />
+      </mesh>
+      <mesh position={[-1.6, 0, 0.15]}>
+        <boxGeometry args={[0.3, 4.1, 0.3]} />
+        <meshBasicMaterial map={textures.frame} color="#ffffff" />
+      </mesh>
+      <mesh position={[1.6, 0, 0.15]}>
+        <boxGeometry args={[0.3, 4.1, 0.3]} />
+        <meshBasicMaterial map={textures.frame} color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, -0.025]}>
+        <boxGeometry args={[3.5, 4.5, 0.05]} />
+        <meshStandardMaterial map={textures.back} color="#ffffff" roughness={0.1} metalness={0} emissive="#101010" emissiveIntensity={0.05} />
+      </mesh>
+      <mesh position={[0, 0, 0.15]}>
+        <boxGeometry args={[2.762, 3.9, 0.02]} />
+        <meshStandardMaterial map={textures.plaque} color="#ffffff" roughness={0.1} metalness={0} emissive="#101010" emissiveIntensity={0.05} />
+      </mesh>
+    </group>
+  );
+}
+
+const baseFaces = ['boden-vorne.jpg', 'boden-hinten.jpg', 'boden-oben.jpg', 'boden-unten.jpg', 'boden-links.jpg', 'boden-rechts.jpg'];
+const lidFaces = ['deckel-vorne.jpg', 'deckel-hinten.jpg', 'deckel-oben.jpg', 'deckel-unten.jpg', 'deckel-links.jpg', 'deckel-links.jpg'];
+
+function DeluxeBox({ enabled }: { enabled: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const baseTextures = useTexture(
+    Object.fromEntries(baseFaces.map((file, index) => [String(index), ASSET_BASE + 'deluxebox/' + file]))
+  );
+  const lidTextures = useTexture(
+    Object.fromEntries(lidFaces.map((file, index) => [String(index), ASSET_BASE + 'deluxebox/' + file]))
+  );
+  const motion = useSculptureMotion(group, enabled, [0, (3 * Math.PI) / 2 - 0.3, -Math.PI / 2]);
+  const allTextures = [...Object.values(baseTextures), ...Object.values(lidTextures)];
+
+  const baseMaterials = baseFaces.map((_, index) => (
+    <meshStandardMaterial
+      key={'base-' + index}
+      attach={'material-' + index}
+      map={baseTextures[String(index)]}
+      color="#ffffff"
+      metalness={0.2}
+      roughness={0.7}
+    />
+  ));
+
+  const lidMaterials = lidFaces.map((_, index) => (
+    index === 3 ? (
+      <meshStandardMaterial key={'lid-' + index} attach={'material-' + index} color="#eeeeee" roughness={0.8} metalness={0.1} emissive="#202020" emissiveIntensity={0.2} />
+    ) : (
+      <meshStandardMaterial
+        key={'lid-' + index}
+        attach={'material-' + index}
+        map={lidTextures[String(index)]}
+        color="#ffffff"
+        metalness={0.2}
+        roughness={0.7}
+      />
+    )
+  ));
+
+  return (
+    <group ref={group} position={[2.5, 0.42, 0]} rotation={[0, (3 * Math.PI) / 2 - 0.3, -Math.PI / 2]} {...motion}>
+      <TextureSetup textures={allTextures} />
+      <mesh>
+        <boxGeometry args={[3.4, 0.9, 2.8]} />
+        {baseMaterials}
+      </mesh>
+      <mesh position={[0, 0.65, 0]}>
+        <boxGeometry args={[3.5, 0.4, 2.9]} />
+        {lidMaterials}
+      </mesh>
+    </group>
+  );
+}
+
+function Scene({ variant, enabled }: { variant: 'award' | 'box' | 'both'; enabled: boolean }) {
+  const { viewport } = useThree();
+  const compact = viewport.width < 8;
+  const objectScale = compact ? 0.72 : 1;
+
+  return (
+    <>
+      {variant !== 'box' && (
+        <group scale={variant === 'award' ? (compact ? 0.82 : 1.05) : objectScale}>
+          <GoldAward enabled={enabled} />
+        </group>
+      )}
+      {variant !== 'award' && (
+        <group scale={objectScale}>
+          <DeluxeBox enabled={enabled} />
+        </group>
+      )}
+      <ContactShadows position={[0, -2.5, 0]} opacity={0.22} scale={9} blur={2.2} far={4} />
+    </>
+  );
+}
+
+export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 'box' | 'both'; label?: string }) {
+  const [enabled, setEnabled] = useState(true);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setEnabled(!media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  return (
+    <div className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
+      <Canvas
+        dpr={[1, 2]}
+        camera={{ fov: 45, position: [0, 0.5, 10] }}
+        gl={{ antialias: true, alpha: true }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1;
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+        }}
+      >
+        <ambientLight intensity={2} />
+        <pointLight intensity={1.2} position={[5, 5, 5]} />
+        <hemisphereLight intensity={1.2} color="#ffffff" groundColor="#444444" position={[0, 5, 0]} />
+        <spotLight intensity={2.5} position={[5, 10, 10]} castShadow shadow-mapSize={[1024, 1024]} />
+        <pointLight color="#D4AF37" intensity={0.8} position={[-8, -2, 5]} />
+        <directionalLight intensity={0.9} position={[0, 5, -10]} />
+        <Scene variant={variant} enabled={enabled} />
+      </Canvas>
+    </div>
+  );
+}
