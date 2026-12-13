@@ -1,5 +1,8 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { AppList, CoverGrid, CreativeList } from '../components/WorkGrid';
+import { appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
 
 const ObjectViewer = dynamic(
   () => import('../components/ObjectViewer').then((module) => module.ObjectViewer),
@@ -8,9 +11,6 @@ const ObjectViewer = dynamic(
     loading: () => <div className="viewer-shell viewer-loading">3D-Ansicht wird geladen</div>
   }
 );
-import { ThemeToggle } from '../components/ThemeToggle';
-import { AppList, CoverGrid, CreativeList } from '../components/WorkGrid';
-import { appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
 
 export default function HomePage() {
   const award = physicalProjects[0];
@@ -37,45 +37,25 @@ export default function HomePage() {
             <h1 id="hero-title">Dustin<br />Seehawer</h1>
             <p className="hero-lede">Cover für Musik, Streetwear und physische Designarbeiten mit einer klaren, eigenständigen Bildsprache.</p>
           </div>
-          <ObjectViewer variant="award" label="Gold Award „Ordentlich“" />
         </section>
 
-        <section className="content-section physical-section" id="work" aria-labelledby="physical-title">
-          <div className="section-intro">
-            <p className="eyebrow">01 / Physical Work</p>
-            <h2 id="physical-title">Objekte, die Gestaltung<br />räumlich machen.</h2>
-            <p>Konzeption, Gestaltung und Art Direction für physische Arbeiten.</p>
-          </div>
-
-          <article className="physical-feature">
-            <div className="physical-feature-copy">
-              <p className="eyebrow">01 / Gold Award</p>
-              <h3>{award.title}</h3>
-              <p>{award.description}</p>
-            </div>
-            <div className="physical-feature-viewer">
+        <section className="content-section physical-section" id="work" aria-label="Physical Work">
+          <div className="physical-objects-grid">
+            <div className="physical-object-card">
               <ObjectViewer variant="award" label={award.title} />
             </div>
-          </article>
-
-          <article className="physical-feature physical-feature-reverse">
-            <div className="physical-feature-copy">
-              <p className="eyebrow">02 / Album Deluxe Box</p>
-              <h3>{box.title}</h3>
-              <p>{box.description}</p>
-            </div>
-            <div className="physical-feature-viewer">
+            <div className="physical-object-card">
               <ObjectViewer variant="box" label={box.title} />
             </div>
-          </article>
+          </div>
         </section>
 
         <section className="content-section" aria-labelledby="covers-title">
-          <div className="section-intro">
+          <div className="section-intro cover-section-intro">
             <p className="eyebrow">02 / Cover Design</p>
-            <h2 id="covers-title">Zwölf visuelle<br />Songwelten.</h2>
             <p>Covergestaltung für Musik und Releases.</p>
           </div>
+          <h2 id="covers-title" className="sr-only">Cover Design</h2>
           <CoverGrid projects={coverProjects} />
         </section>
 
