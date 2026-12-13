@@ -73,7 +73,7 @@ function TextureSetup({ textures }: { textures: THREE.Texture[] }) {
   return null;
 }
 
-function GoldAward({ enabled }: { enabled: boolean }) {
+function GoldAward({ enabled, centered = false }: { enabled: boolean; centered?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const textures = useTexture({
     frame: ASSET_BASE + 'rahmen.jpg',
@@ -83,7 +83,7 @@ function GoldAward({ enabled }: { enabled: boolean }) {
   const motion = useSculptureMotion(group, enabled, [0.1, -0.3, 0]);
 
   return (
-    <group ref={group} position={[-2.5, 0.42, 0]} rotation={[0.1, -0.3, 0]} {...motion}>
+    <group ref={group} position={[centered ? 0 : -2.5, 0.42, 0]} rotation={[0.1, -0.3, 0]} {...motion}>
       <TextureSetup textures={[textures.frame, textures.plaque, textures.back]} />
       <mesh position={[0, 2.1, 0.15]}>
         <boxGeometry args={[3.5, 0.3, 0.3]} />
@@ -116,7 +116,7 @@ function GoldAward({ enabled }: { enabled: boolean }) {
 const baseFaces = ['boden-vorne.jpg', 'boden-hinten.jpg', 'boden-oben.jpg', 'boden-unten.jpg', 'boden-links.jpg', 'boden-rechts.jpg'];
 const lidFaces = ['deckel-vorne.jpg', 'deckel-hinten.jpg', 'deckel-oben.jpg', 'deckel-unten.jpg', 'deckel-links.jpg', 'deckel-links.jpg'];
 
-function DeluxeBox({ enabled }: { enabled: boolean }) {
+function DeluxeBox({ enabled, centered = false }: { enabled: boolean; centered?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const baseTextures = useTexture(
     Object.fromEntries(baseFaces.map((file, index) => [String(index), ASSET_BASE + 'deluxebox/' + file]))
@@ -154,7 +154,7 @@ function DeluxeBox({ enabled }: { enabled: boolean }) {
   ));
 
   return (
-    <group ref={group} position={[2.5, 0.42, 0]} rotation={[0, (3 * Math.PI) / 2 - 0.3, -Math.PI / 2]} {...motion}>
+    <group ref={group} position={[centered ? 0 : 2.5, 0.42, 0]} rotation={[0, (3 * Math.PI) / 2 - 0.3, -Math.PI / 2]} {...motion}>
       <TextureSetup textures={allTextures} />
       <mesh>
         <boxGeometry args={[3.4, 0.9, 2.8]} />
@@ -177,12 +177,12 @@ function Scene({ variant, enabled }: { variant: 'award' | 'box' | 'both'; enable
     <>
       {variant !== 'box' && (
         <group scale={variant === 'award' ? (compact ? 0.82 : 1.05) : objectScale}>
-          <GoldAward enabled={enabled} />
+          <GoldAward enabled={enabled} centered={variant === 'award'} />
         </group>
       )}
       {variant !== 'award' && (
         <group scale={objectScale}>
-          <DeluxeBox enabled={enabled} />
+          <DeluxeBox enabled={enabled} centered={variant === 'box'} />
         </group>
       )}
       <ContactShadows position={[0, -2.5, 0]} opacity={0.22} scale={9} blur={2.2} far={4} />
