@@ -145,3 +145,255 @@ h3 { margin-bottom: 0; font-size: 1rem; font-weight: 500; letter-spacing: -0.02e
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Portfolio structure refinement */
+.hero-section {
+  min-height: calc(100svh - 72px);
+  padding-block: 96px;
+}
+
+.hero-section .viewer-shell {
+  height: min(60vw, 680px);
+}
+
+.physical-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 64px;
+  align-items: center;
+  padding-block: 64px;
+  border-top: 1px solid var(--line);
+}
+
+.physical-feature + .physical-feature {
+  margin-top: 64px;
+}
+
+.physical-feature-reverse .physical-feature-copy {
+  order: 2;
+}
+
+.physical-feature-reverse .physical-feature-viewer {
+  order: 1;
+}
+
+.physical-feature-copy h3 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 4vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.physical-feature-copy p:not(.eyebrow) {
+  max-width: 32rem;
+  color: var(--muted);
+}
+
+.physical-feature-viewer .viewer-shell {
+  height: min(54vw, 640px);
+  min-height: 520px;
+}
+
+.cover-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+.cover-card {
+  min-width: 0;
+}
+
+.cover-card a {
+  display: block;
+}
+
+.cover-media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.cover-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms ease;
+}
+
+.cover-card:hover .cover-media img,
+.cover-card:focus-within .cover-media img {
+  transform: scale(1.02);
+}
+
+.cover-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.cover-meta h3 {
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cover-meta span {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.creative-list,
+.app-list {
+  border-top: 1px solid var(--line);
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(140px, 0.35fr) 24px;
+  gap: 24px;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 220ms ease, padding 220ms ease;
+}
+
+.project-row:hover,
+.project-row:focus-visible {
+  color: var(--accent);
+  padding-inline: 8px;
+}
+
+.list-number,
+.list-discipline {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.list-title {
+  font-size: clamp(1.5rem, 3vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.list-discipline {
+  text-align: right;
+}
+
+.list-arrow {
+  color: var(--accent);
+  text-align: right;
+}
+
+.app-block {
+  margin-top: 96px;
+}
+
+.about-grid {
+  grid-template-columns: 1fr 2fr;
+  gap: 64px;
+}
+
+.about-grid > div {
+  max-width: 46rem;
+}
+
+.about-grid h2 {
+  margin-bottom: 32px;
+}
+
+.about-lede {
+  max-width: 44rem;
+}
+
+.about-skills {
+  margin-top: 64px;
+}
+
+@media (max-width: 1024px) {
+  .cover-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .physical-feature {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 32px;
+  }
+
+  .physical-feature-viewer .viewer-shell {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section {
+    min-height: auto;
+    padding-block: 64px 88px;
+  }
+
+  .hero-section .viewer-shell {
+    height: 84vw;
+    min-height: 360px;
+  }
+
+  .physical-feature,
+  .physical-feature-reverse {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-block: 48px;
+  }
+
+  .physical-feature-reverse .physical-feature-copy,
+  .physical-feature-reverse .physical-feature-viewer {
+    order: initial;
+  }
+
+  .physical-feature-viewer .viewer-shell {
+    height: 88vw;
+    min-height: 340px;
+    max-height: 520px;
+  }
+
+  .cover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .project-row {
+    grid-template-columns: 32px minmax(0, 1fr) 24px;
+    gap: 12px;
+    padding-block: 20px;
+  }
+
+  .list-discipline {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .list-arrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .list-title {
+    font-size: clamp(1.35rem, 7vw, 2.2rem);
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .app-block {
+    margin-top: 72px;
+  }
+}
