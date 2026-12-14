@@ -100,8 +100,6 @@ function useGalleryState(items: Project[]) {
 
 function useMarqueeCarousel(direction: 1 | -1) {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
@@ -138,7 +136,7 @@ function useMarqueeCarousel(direction: 1 | -1) {
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [direction, paused]);
+  }, [direction]);
 
   const navigate = (step: number) => {
     const viewport = viewportRef.current;
@@ -155,8 +153,6 @@ function useMarqueeCarousel(direction: 1 | -1) {
 
   return {
     viewportRef,
-    paused,
-    setPaused,
     navigate
   };
 }
@@ -247,10 +243,6 @@ function ProjectCarousel({
       <div
         className={'carousel-viewport ' + cardClass.replace('-card', '-grid')}
         ref={carousel.viewportRef}
-        onMouseEnter={() => carousel.setPaused(true)}
-        onMouseLeave={() => carousel.setPaused(false)}
-        onFocusCapture={() => carousel.setPaused(true)}
-        onBlurCapture={() => carousel.setPaused(false)}
       >
         <div className="carousel-track">
           {repeatedProjects.map((project, index) => (
