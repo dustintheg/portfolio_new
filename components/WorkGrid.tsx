@@ -194,6 +194,7 @@ function VisualCard({
   onOpen,
   cardClass,
   mediaClass,
+  loading = 'lazy',
   showExternalArrow = false
 }: {
   project: Project;
@@ -201,6 +202,7 @@ function VisualCard({
   onOpen: (index: number) => void;
   cardClass: string;
   mediaClass: string;
+  loading?: 'lazy' | 'eager';
   showExternalArrow?: boolean;
 }) {
   if (!project.image) return null;
@@ -214,7 +216,7 @@ function VisualCard({
             alt={project.title}
             width={1273}
             height={1800}
-            loading="lazy"
+            loading={loading}
             decoding="async"
             sizes="(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 28vw"
           />
@@ -256,6 +258,7 @@ function ProjectCarousel({
           onOpen={gallery.open}
           cardClass={cardClass}
           mediaClass={mediaClass}
+          loading={duplicate ? 'eager' : 'lazy'}
           showExternalArrow={showExternalArrow}
         />
       ))}
