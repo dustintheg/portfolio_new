@@ -46,6 +46,13 @@ export const creativeProjects: Project[] = [
   { slug: 'apart', title: 'APART', category: 'Editorial Design', kind: 'creative', image: optimizedAsset('creative1.jpg') }
 ];
 
+export const aiCampaignProjects: Project[] = [
+  { slug: 'ai-campaign-allover', title: 'Allover', category: 'AI Campaign', kind: 'creative', image: optimizedAsset('ai-campaign/allover.jpg') },
+  { slug: 'ai-campaign-kleiderstange', title: 'Kleiderstange', category: 'AI Campaign', kind: 'creative', image: optimizedAsset('ai-campaign/kleiderstange.jpg') },
+  { slug: 'ai-campaign-logo-shot', title: 'Logo Shot', category: 'AI Campaign', kind: 'creative', image: optimizedAsset('ai-campaign/logo-shot.jpg') },
+  { slug: 'ai-campaign-bag', title: 'Bag', category: 'AI Campaign', kind: 'creative', image: optimizedAsset('ai-campaign/bag.jpg') }
+];
+
 export const physicalProjects: Project[] = [
   {
     slug: 'gold-award-ordentlich',
@@ -75,7 +82,7 @@ export const appProject: Project = {
   description: 'AstroHabit ist ein Habit Tracker, den ich mithilfe von KI programmiert und designt habe. Die App ist im App Store von Apple verfügbar und verbindet klare Routinen mit einer modernen, ruhigen User Experience.'
 };
 
-export const allProjects = [...physicalProjects, ...coverProjects, ...creativeProjects, appProject];
+export const allProjects = [...physicalProjects, ...coverProjects, ...creativeProjects, ...aiCampaignProjects, appProject];
 
 export function getProject(slug: string) {
   return allProjects.find((project) => project.slug === slug);
