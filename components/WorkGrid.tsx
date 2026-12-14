@@ -98,88 +98,89 @@ function useGalleryState(items: Project[]) {
   return { selectedIndex, open, close, navigate };
 }
 
+function useMarqueeCarousel(direction: 1 | -1) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const track = viewport.firstElementChild as HTMLElement | null;
+    if (!track) return;
+
+    const resetPosition = () => {
+      const loopWidth = track.scrollWidth / 2;
+      if (direction === 1 && viewport.scrollLeft >= loopWidth) {
+        viewport.scrollLeft -= loopWidth;
+      }
+      if (direction === -1 && viewport.scrollLeft <= 0) {
+        viewport.scrollLeft += loopWidth;
+      }
+    };
+
+    viewport.scrollLeft = direction === 1 ? 0 : track.scrollWidth / 2;
+
+    let frame = 0;
+    let lastTime = performance.now();
+
+    const tick = (time: number) => {
+      const delta = Math.min(time - lastTime, 32);
+      lastTime = time;
+
+      if (!paused) {
+        viewport.scrollLeft += direction * delta * 0.035;
+        resetPosition();
+      }
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [direction, paused]);
+
+  const navigate = (step: number) => {
+    const viewport = viewportRef.current;
+    const track = viewport?.firstElementChild as HTMLElement | null;
+    const firstCard = track?.firstElementChild as HTMLElement | null;
+    if (!viewport || !track || !firstCard) return;
+
+    const distance = firstCard.getBoundingClientRect().width + 24;
+    viewport.scrollBy({
+      left: step * distance,
+      behavior: 'smooth'
+    });
+  };
+
+  return {
+    viewportRef,
+    paused,
+    setPaused,
+    navigate
+  };
+}
+
 function CarouselControls({
   label,
-  index,
-  maxIndex,
+  total,
   onNavigate
 }: {
   label: string;
-  index: number;
-  maxIndex: number;
+  total: number;
   onNavigate: (direction: number) => void;
 }) {
   return (
     <div className="carousel-controls" aria-label={label + ' Navigation'}>
-      <button
-        type="button"
-        onClick={() => onNavigate(-1)}
-        disabled={index === 0}
-        aria-label="Vorherige Projekte"
-      >
+      <button type="button" onClick={() => onNavigate(-1)} aria-label="Vorherige Projekte">
         ←
       </button>
-      <span>{String(index + 1).padStart(2, '0')} / {String(maxIndex + 1).padStart(2, '0')}</span>
-      <button
-        type="button"
-        onClick={() => onNavigate(1)}
-        disabled={index === maxIndex}
-        aria-label="Nächste Projekte"
-      >
+      <span>{total} {label}</span>
+      <button type="button" onClick={() => onNavigate(1)} aria-label="Nächste Projekte">
         →
       </button>
     </div>
   );
-}
-
-function useHorizontalCarousel(itemCount: number) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const [maxIndex, setMaxIndex] = useState(0);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const measure = () => {
-      const firstCard = container.children[0] as HTMLElement | undefined;
-      const secondCard = container.children[1] as HTMLElement | undefined;
-      if (!firstCard) return;
-
-      const step = secondCard
-        ? secondCard.offsetLeft - firstCard.offsetLeft
-        : firstCard.offsetWidth;
-      const max = step > 0
-        ? Math.max(0, Math.ceil((container.scrollWidth - container.clientWidth) / step))
-        : 0;
-
-      setMaxIndex(max);
-      setIndex((current) => Math.min(current, max));
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [itemCount]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const card = container?.children[index] as HTMLElement | undefined;
-    if (!container || !card) return;
-
-    const maxScroll = container.scrollWidth - container.clientWidth;
-    container.scrollTo({
-      left: Math.min(card.offsetLeft, maxScroll),
-      behavior: 'smooth'
-    });
-  }, [index]);
-
-  const navigate = (direction: number) => {
-    setIndex((current) => Math.max(0, Math.min(maxIndex, current + direction)));
-  };
-
-  return { containerRef, index, maxIndex, navigate };
 }
 
 function VisualCard({
@@ -210,7 +211,7 @@ function VisualCard({
             height={1800}
             loading="lazy"
             decoding="async"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 28vw"
           />
         </div>
         <div className={cardClass + '-meta'}>
@@ -222,24 +223,50 @@ function VisualCard({
   );
 }
 
-export function CoverGrid({ projects }: { projects: Project[] }) {
+function ProjectCarousel({
+  projects,
+  label,
+  cardClass,
+  mediaClass,
+  direction,
+  showExternalArrow = false
+}: {
+  projects: Project[];
+  label: string;
+  cardClass: string;
+  mediaClass: string;
+  direction: 1 | -1;
+  showExternalArrow?: boolean;
+}) {
   const gallery = useGalleryState(projects);
+  const carousel = useMarqueeCarousel(direction);
+  const repeatedProjects = [...projects, ...projects];
 
   return (
     <>
-      <div className="cover-grid">
-        {projects.map((project, index) => (
-          <VisualCard
-            key={project.slug}
-            project={project}
-            index={index}
-            onOpen={gallery.open}
-            cardClass="cover-card"
-            mediaClass="cover-media"
-            showExternalArrow
-          />
-        ))}
+      <div
+        className={'carousel-viewport ' + cardClass.replace('-card', '-grid')}
+        ref={carousel.viewportRef}
+        onMouseEnter={() => carousel.setPaused(true)}
+        onMouseLeave={() => carousel.setPaused(false)}
+        onFocusCapture={() => carousel.setPaused(true)}
+        onBlurCapture={() => carousel.setPaused(false)}
+      >
+        <div className="carousel-track">
+          {repeatedProjects.map((project, index) => (
+            <VisualCard
+              key={project.slug + '-' + index}
+              project={project}
+              index={index % projects.length}
+              onOpen={gallery.open}
+              cardClass={cardClass}
+              mediaClass={mediaClass}
+              showExternalArrow={showExternalArrow}
+            />
+          ))}
+        </div>
       </div>
+      <CarouselControls label={label} total={projects.length} onNavigate={carousel.navigate} />
       <ImageLightbox
         items={projects}
         selectedIndex={gallery.selectedIndex}
@@ -247,74 +274,43 @@ export function CoverGrid({ projects }: { projects: Project[] }) {
         onNavigate={gallery.navigate}
       />
     </>
+  );
+}
+
+export function CoverGrid({ projects }: { projects: Project[] }) {
+  return (
+    <ProjectCarousel
+      projects={projects}
+      label="Cover"
+      cardClass="cover-card"
+      mediaClass="cover-media"
+      direction={-1}
+      showExternalArrow
+    />
   );
 }
 
 export function CreativeList({ projects }: { projects: Project[] }) {
-  const gallery = useGalleryState(projects);
-  const carousel = useHorizontalCarousel(projects.length);
-
   return (
-    <>
-      <div className="creative-grid" ref={carousel.containerRef}>
-        {projects.map((project, index) => (
-          <VisualCard
-            key={project.slug}
-            project={project}
-            index={index}
-            onOpen={gallery.open}
-            cardClass="creative-card"
-            mediaClass="creative-media"
-          />
-        ))}
-      </div>
-      <CarouselControls
-        label="Creatives"
-        index={carousel.index}
-        maxIndex={carousel.maxIndex}
-        onNavigate={carousel.navigate}
-      />
-      <ImageLightbox
-        items={projects}
-        selectedIndex={gallery.selectedIndex}
-        onClose={gallery.close}
-        onNavigate={gallery.navigate}
-      />
-    </>
+    <ProjectCarousel
+      projects={projects}
+      label="Creatives"
+      cardClass="creative-card"
+      mediaClass="creative-media"
+      direction={1}
+    />
   );
 }
 
 export function AiCampaignGrid({ projects }: { projects: Project[] }) {
-  const gallery = useGalleryState(projects);
-  const carousel = useHorizontalCarousel(projects.length);
-
   return (
-    <>
-      <div className="ai-campaign-grid" ref={carousel.containerRef}>
-        {projects.map((project, index) => (
-          <VisualCard
-            key={project.slug}
-            project={project}
-            index={index}
-            onOpen={gallery.open}
-            cardClass="ai-campaign-card"
-            mediaClass="ai-campaign-media"
-          />
-        ))}
-      </div>
-      <CarouselControls
-        label="AI Campaign"
-        index={carousel.index}
-        maxIndex={carousel.maxIndex}
-        onNavigate={carousel.navigate}
-      />
-      <ImageLightbox
-        items={projects}
-        selectedIndex={gallery.selectedIndex}
-        onClose={gallery.close}
-        onNavigate={gallery.navigate}
-      />
-    </>
+    <ProjectCarousel
+      projects={projects}
+      label="AI Campaign"
+      cardClass="ai-campaign-card"
+      mediaClass="ai-campaign-media"
+      direction={-1}
+    />
   );
 }
 
