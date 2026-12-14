@@ -101,30 +101,30 @@ function useGalleryState(items: Project[]) {
 function useMarqueeCarousel(direction: 1 | -1) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const positionRef = useRef(0);
-  const targetRef = useRef(0);
+  const travelRef = useRef(0);
+  const targetTravelRef = useRef(0);
 
   useEffect(() => {
-    const viewport = viewportRef.current;
     const track = trackRef.current;
     const firstSet = track?.firstElementChild as HTMLElement | null;
-    if (!viewport || !track || !firstSet) return;
+    if (!track || !firstSet) return;
 
     let loopWidth = firstSet.getBoundingClientRect().width;
-    let initialized = false;
+
+    const normalize = (value: number) => {
+      if (!loopWidth) return 0;
+      return ((value % loopWidth) + loopWidth) % loopWidth;
+    };
 
     const applyPosition = () => {
-      track.style.transform = `translate3d(${positionRef.current}px, 0, 0)`;
+      const cycle = normalize(travelRef.current);
+      const position = direction === 1 ? -loopWidth + cycle : -cycle;
+      track.style.transform = `translate3d(${position}px, 0, 0)`;
     };
 
     const measure = () => {
       loopWidth = firstSet.getBoundingClientRect().width;
-      if (!initialized) {
-        positionRef.current = direction === 1 ? -loopWidth : 0;
-        targetRef.current = positionRef.current;
-        initialized = true;
-        applyPosition();
-      }
+      applyPosition();
     };
 
     measure();
@@ -137,20 +137,11 @@ function useMarqueeCarousel(direction: 1 | -1) {
     const tick = (time: number) => {
       const delta = Math.min(time - lastTime, 32);
       lastTime = time;
-      targetRef.current += direction * delta * 0.035;
 
-      if (direction === -1 && targetRef.current <= -loopWidth) {
-        targetRef.current += loopWidth;
-        positionRef.current += loopWidth;
-      }
-
-      if (direction === 1 && targetRef.current >= 0) {
-        targetRef.current -= loopWidth;
-        positionRef.current -= loopWidth;
-      }
-
-      positionRef.current += (targetRef.current - positionRef.current) * 0.14;
+      targetTravelRef.current += delta * 0.035;
+      travelRef.current += (targetTravelRef.current - travelRef.current) * 0.14;
       applyPosition();
+
       frame = requestAnimationFrame(tick);
     };
 
@@ -165,11 +156,12 @@ function useMarqueeCarousel(direction: 1 | -1) {
     const track = trackRef.current;
     const firstSet = track?.firstElementChild as HTMLElement | null;
     const firstCard = firstSet?.firstElementChild as HTMLElement | null;
-    if (!firstSet || !firstCard) return;
+    if (!firstCard) return;
 
     const gap = Number.parseFloat(getComputedStyle(firstCard).marginRight) || 24;
     const distance = firstCard.getBoundingClientRect().width + gap;
-    targetRef.current -= step * distance;
+
+    targetTravelRef.current += direction === 1 ? -step * distance : step * distance;
   };
 
   return { viewportRef, trackRef, navigate };
