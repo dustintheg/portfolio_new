@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "DeFonte";
+  src: url("/portfolio_new/assets/fonts/DeFonte-reduced-Gros.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1148,4 +1156,21 @@ h1 {
   margin: 0 0 22px;
   object-fit: contain;
   object-position: left center;
+}
+
+
+.wordmark,
+h1,
+h2,
+h3 {
+  font-family: "DeFonte", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+}
+
+.wordmark {
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  letter-spacing: -0.02em;
 }
