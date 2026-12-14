@@ -101,35 +101,71 @@ function useGalleryState(items: Project[]) {
 function useMarqueeCarousel(direction: 1 | -1) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const travelRef = useRef(0);
-  const targetTravelRef = useRef(0);
+  const offsetRef = useRef(0);
+  const stepRef = useRef(0);
+  const initializedRef = useRef(false);
+
+  const measure = () => {
+    const track = trackRef.current;
+    const card = track?.firstElementChild?.firstElementChild as HTMLElement | null;
+    if (!card) return;
+
+    const margin = Number.parseFloat(getComputedStyle(card).marginRight) || 24;
+    stepRef.current = card.getBoundingClientRect().width + margin;
+  };
+
+  const applyPosition = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+  };
+
+  const wrapCards = () => {
+    const track = trackRef.current;
+    const step = stepRef.current;
+    if (!track || !step) return;
+
+    if (direction === -1) {
+      while (offsetRef.current <= -step) {
+        const set = track.firstElementChild as HTMLElement | null;
+        const firstCard = set?.firstElementChild;
+        if (!set || !firstCard) break;
+        set.appendChild(firstCard);
+        offsetRef.current += step;
+      }
+    } else {
+      while (offsetRef.current >= 0) {
+        const set = track.firstElementChild as HTMLElement | null;
+        const lastCard = set?.lastElementChild;
+        if (!set || !lastCard) break;
+        set.insertBefore(lastCard, set.firstElementChild);
+        offsetRef.current -= step;
+      }
+    }
+  };
 
   useEffect(() => {
     const track = trackRef.current;
-    const firstSet = track?.firstElementChild as HTMLElement | null;
-    if (!track || !firstSet) return;
-
-    let loopWidth = firstSet.getBoundingClientRect().width;
-
-    const normalize = (value: number) => {
-      if (!loopWidth) return 0;
-      return ((value % loopWidth) + loopWidth) % loopWidth;
-    };
-
-    const applyPosition = () => {
-      const cycle = normalize(travelRef.current);
-      const position = direction === 1 ? -loopWidth + cycle : -cycle;
-      track.style.transform = `translate3d(${position}px, 0, 0)`;
-    };
-
-    const measure = () => {
-      loopWidth = firstSet.getBoundingClientRect().width;
-      applyPosition();
-    };
+    const set = track?.firstElementChild as HTMLElement | null;
+    if (!track || !set) return;
 
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(firstSet);
+
+    if (!initializedRef.current && direction === 1) {
+      const lastCard = set.lastElementChild;
+      if (lastCard) {
+        set.insertBefore(lastCard, set.firstElementChild);
+        offsetRef.current = -stepRef.current;
+      }
+    }
+    initializedRef.current = true;
+    applyPosition();
+
+    const observer = new ResizeObserver(() => {
+      measure();
+      applyPosition();
+    });
+    observer.observe(set);
 
     let frame = 0;
     let lastTime = performance.now();
@@ -137,11 +173,9 @@ function useMarqueeCarousel(direction: 1 | -1) {
     const tick = (time: number) => {
       const delta = Math.min(time - lastTime, 32);
       lastTime = time;
-
-      targetTravelRef.current += delta * 0.035;
-      travelRef.current += (targetTravelRef.current - travelRef.current) * 0.14;
+      offsetRef.current += direction * delta * 0.035;
+      wrapCards();
       applyPosition();
-
       frame = requestAnimationFrame(tick);
     };
 
@@ -153,15 +187,10 @@ function useMarqueeCarousel(direction: 1 | -1) {
   }, [direction]);
 
   const navigate = (step: number) => {
-    const track = trackRef.current;
-    const firstSet = track?.firstElementChild as HTMLElement | null;
-    const firstCard = firstSet?.firstElementChild as HTMLElement | null;
-    if (!firstCard) return;
-
-    const gap = Number.parseFloat(getComputedStyle(firstCard).marginRight) || 24;
-    const distance = firstCard.getBoundingClientRect().width + gap;
-
-    targetTravelRef.current += direction === 1 ? -step * distance : step * distance;
+    measure();
+    offsetRef.current += direction * step * stepRef.current;
+    wrapCards();
+    applyPosition();
   };
 
   return { viewportRef, trackRef, navigate };
@@ -266,7 +295,7 @@ function ProjectCarousel({
           onOpen={gallery.open}
           cardClass={cardClass}
           mediaClass={mediaClass}
-          loading={duplicate ? 'eager' : 'lazy'}
+          loading="eager"
           duplicate={duplicate}
           showExternalArrow={showExternalArrow}
         />
@@ -279,7 +308,6 @@ function ProjectCarousel({
       <div className={'carousel-viewport ' + cardClass.replace('-card', '-grid')} ref={carousel.viewportRef}>
         <div className="carousel-track" ref={carousel.trackRef}>
           {renderSet()}
-          {renderSet(true)}
         </div>
       </div>
       <CarouselControls label={label} total={projects.length} onNavigate={carousel.navigate} />
