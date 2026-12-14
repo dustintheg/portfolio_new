@@ -100,24 +100,36 @@ function useGalleryState(items: Project[]) {
 
 function useMarqueeCarousel(direction: 1 | -1) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const positionRef = useRef(0);
+  const targetRef = useRef(0);
+
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    const track = trackRef.current;
+    const firstSet = track?.firstElementChild as HTMLElement | null;
+    if (!viewport || !track || !firstSet) return;
 
-    const track = viewport.firstElementChild as HTMLElement | null;
-    if (!track) return;
+    let loopWidth = firstSet.getBoundingClientRect().width;
+    let initialized = false;
 
-    const resetPosition = () => {
-      const loopWidth = track.scrollWidth / 2;
-      if (direction === 1 && viewport.scrollLeft >= loopWidth) {
-        viewport.scrollLeft -= loopWidth;
-      }
-      if (direction === -1 && viewport.scrollLeft <= 0) {
-        viewport.scrollLeft += loopWidth;
+    const applyPosition = () => {
+      track.style.transform = `translate3d(${positionRef.current}px, 0, 0)`;
+    };
+
+    const measure = () => {
+      loopWidth = firstSet.getBoundingClientRect().width;
+      if (!initialized) {
+        positionRef.current = direction === 1 ? -loopWidth : 0;
+        targetRef.current = positionRef.current;
+        initialized = true;
+        applyPosition();
       }
     };
 
-    viewport.scrollLeft = direction === 1 ? 0 : track.scrollWidth / 2;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(firstSet);
 
     let frame = 0;
     let lastTime = performance.now();
@@ -125,34 +137,42 @@ function useMarqueeCarousel(direction: 1 | -1) {
     const tick = (time: number) => {
       const delta = Math.min(time - lastTime, 32);
       lastTime = time;
+      targetRef.current += direction * delta * 0.035;
 
-      viewport.scrollLeft += direction * delta * 0.035;
-      resetPosition();
+      if (direction === -1 && targetRef.current <= -loopWidth) {
+        targetRef.current += loopWidth;
+        positionRef.current += loopWidth;
+      }
 
+      if (direction === 1 && targetRef.current >= 0) {
+        targetRef.current -= loopWidth;
+        positionRef.current -= loopWidth;
+      }
+
+      positionRef.current += (targetRef.current - positionRef.current) * 0.14;
+      applyPosition();
       frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [direction]);
 
   const navigate = (step: number) => {
-    const viewport = viewportRef.current;
-    const track = viewport?.firstElementChild as HTMLElement | null;
-    const firstCard = track?.firstElementChild as HTMLElement | null;
-    if (!viewport || !track || !firstCard) return;
+    const track = trackRef.current;
+    const firstSet = track?.firstElementChild as HTMLElement | null;
+    const firstCard = firstSet?.firstElementChild as HTMLElement | null;
+    if (!firstSet || !firstCard) return;
 
-    const distance = firstCard.getBoundingClientRect().width + 24;
-    viewport.scrollBy({
-      left: step * distance,
-      behavior: 'smooth'
-    });
+    const gap = Number.parseFloat(getComputedStyle(firstCard).marginRight) || 24;
+    const distance = firstCard.getBoundingClientRect().width + gap;
+    targetRef.current -= step * distance;
   };
 
-  return {
-    viewportRef,
-    navigate
-  };
+  return { viewportRef, trackRef, navigate };
 }
 
 function CarouselControls({
@@ -169,7 +189,6 @@ function CarouselControls({
       <button type="button" onClick={() => onNavigate(-1)} aria-label="Vorherige Projekte">
         ←
       </button>
-      <span>{total} {label}</span>
       <button type="button" onClick={() => onNavigate(1)} aria-label="Nächste Projekte">
         →
       </button>
@@ -234,26 +253,29 @@ function ProjectCarousel({
 }) {
   const gallery = useGalleryState(projects);
   const carousel = useMarqueeCarousel(direction);
-  const repeatedProjects = [...projects, ...projects];
+
+  const renderSet = (duplicate = false) => (
+    <div className="carousel-set" aria-hidden={duplicate}>
+      {projects.map((project, index) => (
+        <VisualCard
+          key={project.slug + (duplicate ? '-duplicate' : '')}
+          project={project}
+          index={index}
+          onOpen={gallery.open}
+          cardClass={cardClass}
+          mediaClass={mediaClass}
+          showExternalArrow={showExternalArrow}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <>
-      <div
-        className={'carousel-viewport ' + cardClass.replace('-card', '-grid')}
-        ref={carousel.viewportRef}
-      >
-        <div className="carousel-track">
-          {repeatedProjects.map((project, index) => (
-            <VisualCard
-              key={project.slug + '-' + index}
-              project={project}
-              index={index % projects.length}
-              onOpen={gallery.open}
-              cardClass={cardClass}
-              mediaClass={mediaClass}
-              showExternalArrow={showExternalArrow}
-            />
-          ))}
+      <div className={'carousel-viewport ' + cardClass.replace('-card', '-grid')} ref={carousel.viewportRef}>
+        <div className="carousel-track" ref={carousel.trackRef}>
+          {renderSet()}
+          {renderSet(true)}
         </div>
       </div>
       <CarouselControls label={label} total={projects.length} onNavigate={carousel.navigate} />
@@ -287,7 +309,7 @@ export function CreativeList({ projects }: { projects: Project[] }) {
       label="Creatives"
       cardClass="creative-card"
       mediaClass="creative-media"
-      direction={1}
+      direction={-1}
     />
   );
 }
@@ -299,7 +321,7 @@ export function AiCampaignGrid({ projects }: { projects: Project[] }) {
       label="AI Campaign"
       cardClass="ai-campaign-card"
       mediaClass="ai-campaign-media"
-      direction={-1}
+      direction={1}
     />
   );
 }
