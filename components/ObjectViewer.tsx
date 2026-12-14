@@ -6,7 +6,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 
-const ASSET_BASE = '/portfolio_new/assets/images/';
+const ASSET_BASE = '/portfolio_new/assets/images/optimized/';
 
 class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -96,8 +96,8 @@ function TextureSetup({ textures }: { textures: THREE.Texture[] }) {
 function GoldAward({ enabled, centered = false }: { enabled: boolean; centered?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const textures = useTexture({
-    frame: ASSET_BASE + 'rahmen.jpg',
-    plaque: ASSET_BASE + 'goldplatte.png',
+    frame: '/portfolio_new/assets/images/rahmen.jpg',
+    plaque: ASSET_BASE + 'goldplatte.jpg',
     back: ASSET_BASE + 'goldplattehinten.jpg'
   });
   const motion = useSculptureMotion(group, enabled, [0.1, -0.3, 0]);
