@@ -133,7 +133,7 @@ function GoldAward({ enabled, centered = false }: { enabled: boolean; centered?:
   );
 }
 
-const baseFaces = ['boden-vorne.jpg', 'boden-hinten.jpg', 'boden-oben.jpg', 'boden-unten.jpg', 'boden-links.jpg', 'boden-rechts.jpg'];
+const baseFaces = ['boden-vorne.jpg', 'boden-hinten.jpg', 'boden-vorne.jpg', 'boden-unten.jpg', 'boden-links.jpg', 'boden-rechts.jpg'];
 const lidFaces = ['deckel-vorne.jpg', 'deckel-hinten.jpg', 'deckel-oben.jpg', 'deckel-links.jpg', 'deckel-links.jpg', 'deckel-links.jpg'];
 
 function DeluxeBox({ enabled, centered = false }: { enabled: boolean; centered?: boolean }) {
