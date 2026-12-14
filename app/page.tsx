@@ -51,6 +51,11 @@ export default function HomePage() {
           </div>
           <h2 id="covers-title" className="sr-only">Cover Design</h2>
           <CoverGrid projects={coverProjects} />
+          <div className="stream-stat" aria-label="Mehr als 300 Millionen Streams">
+            <p className="eyebrow">Gesamte Streams</p>
+            <strong>300<span>+</span></strong>
+            <span className="stream-stat-label">Millionen Streams</span>
+          </div>
         </section>
 
         <section className="content-section" aria-labelledby="creatives-title">
