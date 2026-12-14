@@ -230,7 +230,15 @@ export function AppFeature({ project }: { project: Project }) {
       </div>
       <div className="app-feature-copy">
         <p className="eyebrow">{project.category}</p>
-        <h3>{project.title}</h3>
+        <img
+          className="app-logo"
+          src="/portfolio_new/assets/images/AstroHabitsLogo.png"
+          alt="AstroHabit"
+          width={720}
+          height={260}
+          loading="lazy"
+          decoding="async"
+        />
         <p>AstroHabit ist eine Habit-Tracker-App, die ich selbst programmiert und im App Store veröffentlicht habe. Sie hilft dabei, Routinen aufzubauen, Fortschritte sichtbar zu machen und langfristig dranzubleiben.</p>
         {project.external && (
           <a className="text-link" href={project.external} target="_blank" rel="noreferrer">
