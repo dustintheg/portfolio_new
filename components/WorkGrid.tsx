@@ -3,18 +3,135 @@
 import { useEffect, useState } from 'react';
 import type { Project } from '../data/projects';
 
-function CoverCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
-  if (!project.image || !project.external) return null;
+function ImageLightbox({
+  items,
+  selectedIndex,
+  onClose,
+  onNavigate
+}: {
+  items: Project[];
+  selectedIndex: number | null;
+  onClose: () => void;
+  onNavigate: (direction: number) => void;
+}) {
+  useEffect(() => {
+    if (selectedIndex === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onNavigate(-1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        onNavigate(1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose, onNavigate, selectedIndex]);
+
+  if (selectedIndex === null) return null;
+
+  const item = items[selectedIndex];
+  if (!item) return null;
 
   return (
-    <article className="cover-card">
-      <button className="cover-open" type="button" onClick={() => onOpen(project)} aria-label={project.title + ' vergrößern'}>
-        <div className="cover-media">
-          <img src={project.image} alt={project.title} width={1200} height={1200} loading="lazy" decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+    <div
+      className="cover-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <button className="gallery-arrow gallery-arrow-left" type="button" onClick={() => onNavigate(-1)} aria-label="Vorheriges Bild">
+        <span aria-hidden="true">←</span>
+      </button>
+      <div className="cover-modal-panel">
+        <button className="cover-modal-close" type="button" onClick={onClose} aria-label="Bild schließen">
+          ×
+        </button>
+        <div className="cover-modal-image">
+          {item.image && <img src={item.image} alt={item.title} width={1600} height={1600} decoding="async" />}
         </div>
-        <div className="cover-meta">
+        <div className="cover-modal-meta">
+          <div>
+            <h3>{item.title}</h3>
+            <span className="gallery-count">{selectedIndex + 1} / {items.length}</span>
+          </div>
+          {item.external && (
+            <a href={item.external} target="_blank" rel="noreferrer">
+              Auf Spotify ansehen ↗
+            </a>
+          )}
+        </div>
+      </div>
+      <button className="gallery-arrow gallery-arrow-right" type="button" onClick={() => onNavigate(1)} aria-label="Nächstes Bild">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  );
+}
+
+function useGalleryState(items: Project[]) {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  const open = (index: number) => setSelectedIndex(index);
+  const close = () => setSelectedIndex(null);
+  const navigate = (direction: number) => {
+    setSelectedIndex((current) => {
+      if (current === null) return current;
+      return (current + direction + items.length) % items.length;
+    });
+  };
+
+  return { selectedIndex, open, close, navigate };
+}
+
+function VisualCard({
+  project,
+  index,
+  onOpen,
+  cardClass,
+  mediaClass,
+  showExternalArrow = false
+}: {
+  project: Project;
+  index: number;
+  onOpen: (index: number) => void;
+  cardClass: string;
+  mediaClass: string;
+  showExternalArrow?: boolean;
+}) {
+  if (!project.image) return null;
+
+  return (
+    <article className={cardClass}>
+      <button className="gallery-open" type="button" onClick={() => onOpen(index)} aria-label={project.title + ' vergrößern'}>
+        <div className={mediaClass}>
+          <img
+            src={project.image}
+            alt={project.title}
+            width={1273}
+            height={1800}
+            loading="lazy"
+            decoding="async"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+          />
+        </div>
+        <div className={cardClass + '-meta'}>
           <h3>{project.title}</h3>
-          <span aria-hidden="true">↗</span>
+          {showExternalArrow ? <span aria-hidden="true">↗</span> : <span>{project.category}</span>}
         </div>
       </button>
     </article>
@@ -22,84 +139,84 @@ function CoverCard({ project, onOpen }: { project: Project; onOpen: (project: Pr
 }
 
 export function CoverGrid({ projects }: { projects: Project[] }) {
-  const [selected, setSelected] = useState<Project | null>(null);
-
-  useEffect(() => {
-    if (!selected) return;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelected(null);
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', closeOnEscape);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [selected]);
+  const gallery = useGalleryState(projects);
 
   return (
     <>
       <div className="cover-grid">
-        {projects.map((project) => (
-          <CoverCard key={project.slug} project={project} onOpen={setSelected} />
+        {projects.map((project, index) => (
+          <VisualCard
+            key={project.slug}
+            project={project}
+            index={index}
+            onOpen={gallery.open}
+            cardClass="cover-card"
+            mediaClass="cover-media"
+            showExternalArrow
+          />
         ))}
       </div>
-
-      {selected && (
-        <div
-          className="cover-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selected.title}
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
-          }}
-        >
-          <div className="cover-modal-panel">
-            <button className="cover-modal-close" type="button" onClick={() => setSelected(null)} aria-label="Cover schließen">
-              ×
-            </button>
-            <div className="cover-modal-image">
-              <img src={selected.image || ''} alt={selected.title} width={1600} height={1600} decoding="async" />
-            </div>
-            <div className="cover-modal-meta">
-              <h3>{selected.title}</h3>
-              <a href={selected.external || '#'} target="_blank" rel="noreferrer">
-                Auf Spotify ansehen ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      <ImageLightbox
+        items={projects}
+        selectedIndex={gallery.selectedIndex}
+        onClose={gallery.close}
+        onNavigate={gallery.navigate}
+      />
     </>
   );
 }
 
-function CreativeCard({ project }: { project: Project }) {
-  if (!project.image) return null;
+export function CreativeList({ projects }: { projects: Project[] }) {
+  const gallery = useGalleryState(projects);
 
   return (
-    <article className="creative-card">
-      <div className="creative-media">
-        <img src={project.image} alt={project.title} width={1273} height={1800} loading="lazy" />
+    <>
+      <div className="creative-grid">
+        {projects.map((project, index) => (
+          <VisualCard
+            key={project.slug}
+            project={project}
+            index={index}
+            onOpen={gallery.open}
+            cardClass="creative-card"
+            mediaClass="creative-media"
+          />
+        ))}
       </div>
-      <div className="creative-meta">
-        <h3>{project.title}</h3>
-        <span>{project.category}</span>
-      </div>
-    </article>
+      <ImageLightbox
+        items={projects}
+        selectedIndex={gallery.selectedIndex}
+        onClose={gallery.close}
+        onNavigate={gallery.navigate}
+      />
+    </>
   );
 }
 
-export function CreativeList({ projects }: { projects: Project[] }) {
+export function AiCampaignGrid({ projects }: { projects: Project[] }) {
+  const gallery = useGalleryState(projects);
+
   return (
-    <div className="creative-grid">
-      {projects.map((project) => <CreativeCard key={project.slug} project={project} />)}
-    </div>
+    <>
+      <div className="ai-campaign-grid">
+        {projects.map((project, index) => (
+          <VisualCard
+            key={project.slug}
+            project={project}
+            index={index}
+            onOpen={gallery.open}
+            cardClass="ai-campaign-card"
+            mediaClass="ai-campaign-media"
+          />
+        ))}
+      </div>
+      <ImageLightbox
+        items={projects}
+        selectedIndex={gallery.selectedIndex}
+        onClose={gallery.close}
+        onNavigate={gallery.navigate}
+      />
+    </>
   );
 }
 
