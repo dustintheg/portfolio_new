@@ -12,6 +12,7 @@ export type Project = {
 };
 
 const asset = (path: string) => '/portfolio_new/assets/images/' + path;
+const optimizedAsset = (path: string) => '/portfolio_new/assets/images/optimized/' + path;
 
 const coverData: Array<[string, string, string]> = [
   ['KEINE ZEIT', 'cover-1.jpg', 'https://open.spotify.com/intl-de/track/3BCAeFl6Td3nCGBU2EvaU9?si=a45ccccfed964780'],
@@ -38,11 +39,11 @@ export const coverProjects: Project[] = coverData.map(([title, filename, externa
 }));
 
 export const creativeProjects: Project[] = [
-  { slug: 'stadtwerke-iserlohn', title: 'Stadtwerke Iserlohn', category: 'Campaign Design', kind: 'creative', image: asset('stadtwerke-iserlohn-creative.jpg?v=stadtwerke-20261015-v2') },
-  { slug: 'gepps', title: 'GEPPS', category: 'Visual Design', kind: 'creative', image: asset('creative5.jpg') },
-  { slug: 'noelie', title: 'NOELIE', category: 'Art Direction', kind: 'creative', image: asset('creative3.jpg') },
-  { slug: 'qlf', title: 'QLF', category: 'Campaign Visual', kind: 'creative', image: asset('creative2.jpg') },
-  { slug: 'apart', title: 'APART', category: 'Editorial Design', kind: 'creative', image: asset('creative1.jpg') }
+  { slug: 'stadtwerke-iserlohn', title: 'Stadtwerke Iserlohn', category: 'Campaign Design', kind: 'creative', image: optimizedAsset('stadtwerke-iserlohn-creative.jpg') },
+  { slug: 'gepps', title: 'GEPPS', category: 'Visual Design', kind: 'creative', image: optimizedAsset('creative5.jpg') },
+  { slug: 'noelie', title: 'NOELIE', category: 'Art Direction', kind: 'creative', image: optimizedAsset('creative3.jpg') },
+  { slug: 'qlf', title: 'QLF', category: 'Campaign Visual', kind: 'creative', image: optimizedAsset('creative2.jpg') },
+  { slug: 'apart', title: 'APART', category: 'Editorial Design', kind: 'creative', image: optimizedAsset('creative1.jpg') }
 ];
 
 export const physicalProjects: Project[] = [
@@ -69,7 +70,7 @@ export const appProject: Project = {
   title: 'AstroHabit',
   category: 'Selbst programmierte App',
   kind: 'app',
-  image: asset('App_Screenshot.png'),
+  image: optimizedAsset('App_Screenshot.jpg'),
   external: 'https://apps.apple.com/de/app/astrohabit-routine-tracker/id6758913707',
   description: 'AstroHabit ist ein Habit Tracker, den ich mithilfe von KI programmiert und designt habe. Die App ist im App Store von Apple verfügbar und verbindet klare Routinen mit einer modernen, ruhigen User Experience.'
 };
