@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ThemeToggle } from '../components/ThemeToggle';
-import { AppList, CoverGrid, CreativeList } from '../components/WorkGrid';
+import { NavMenu } from '../components/NavMenu';
+import { AppFeature, CoverGrid, CreativeList } from '../components/WorkGrid';
 import { appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
 
 const ObjectViewer = dynamic(
@@ -21,12 +21,7 @@ export default function HomePage() {
       <header className="site-header">
         <nav className="site-nav" aria-label="Hauptnavigation">
           <Link className="wordmark" href="/">Dustin Seehawer</Link>
-          <div className="nav-links">
-            <Link href="#work">Work</Link>
-            <Link href="#about">About</Link>
-            <Link href="#contact">Contact</Link>
-            <ThemeToggle />
-          </div>
+          <NavMenu />
         </nav>
       </header>
 
@@ -51,24 +46,21 @@ export default function HomePage() {
         </section>
 
         <section className="content-section" aria-labelledby="covers-title">
-          <div className="section-intro cover-section-intro">
+          <div className="section-intro section-intro-label-only">
             <p className="eyebrow">02 / Cover Design</p>
-            <p>Covergestaltung für Musik und Releases.</p>
           </div>
           <h2 id="covers-title" className="sr-only">Cover Design</h2>
           <CoverGrid projects={coverProjects} />
         </section>
 
         <section className="content-section" aria-labelledby="creatives-title">
-          <div className="section-intro">
+          <div className="section-intro section-intro-label-only">
             <p className="eyebrow">03 / Creatives</p>
-            <h2 id="creatives-title">Identitäten, Kampagnen<br />und Editorials.</h2>
-            <p>Ausgewählte Arbeitsproben aus visueller Gestaltung und Art Direction.</p>
           </div>
           <CreativeList projects={creativeProjects} />
           <div className="app-block">
             <div className="subsection-heading"><span>App</span><span>04 / 01</span></div>
-            <AppList project={appProject} />
+            <AppFeature project={appProject} />
           </div>
         </section>
 
