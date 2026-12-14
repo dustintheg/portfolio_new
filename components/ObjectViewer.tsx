@@ -260,7 +260,26 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
   const shellRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(true);
   const [mobile, setMobile] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const pointerStart = useRef({ x: 0, y: 0 });
   const scrolling = useScrollPause();
+
+  useEffect(() => {
+    if (!expanded) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [expanded]);
   const visible = useViewerVisibility(shellRef);
 
   useEffect(() => {
@@ -281,8 +300,34 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
 
   return (
     <ViewerErrorBoundary>
-      <div ref={shellRef} className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
-        {!visible && <div className="viewer-loading">3D-Ansicht wird geladen</div>}
+      <div
+        ref={shellRef}
+        className={'viewer-shell' + (expanded ? ' viewer-shell-expanded' : '')}
+        aria-label={label || 'Interaktiver 3D-Viewer'}
+        onPointerDown={(event) => {
+          pointerStart.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUp={(event) => {
+          const moved = Math.hypot(
+            event.clientX - pointerStart.current.x,
+            event.clientY - pointerStart.current.y
+          );
+
+          if (event.target instanceof HTMLCanvasElement && moved < 6) {
+            setExpanded(true);
+          }
+        }}
+      >
+        <button
+          className="viewer-expand-button"
+          type="button"
+          aria-label={expanded ? '3D-Ansicht schließen' : '3D-Ansicht vergrößern'}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? '×' : '↗'}
+        </button>
+        {!visible && <div className="viewer-loading">3D-Ansicht wird geladen</div>
         {visible && <Canvas
         dpr={[1, 1.5]}
         camera={{ fov: 45, position: [0, 0.5, 10] }}
