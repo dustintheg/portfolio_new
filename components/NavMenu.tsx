@@ -28,7 +28,6 @@ export function NavMenu() {
       {open && (
         <div className="nav-panel">
           <Link href="#work" onClick={closeMenu}>Work</Link>
-          <Link href="#about" onClick={closeMenu}>About</Link>
           <Link href="#contact" onClick={closeMenu}>Contact</Link>
           <div className="nav-panel-theme">
             <span>Theme</span>
