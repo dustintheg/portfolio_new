@@ -195,6 +195,7 @@ function VisualCard({
   cardClass,
   mediaClass,
   loading = 'lazy',
+  duplicate = false,
   showExternalArrow = false
 }: {
   project: Project;
@@ -203,13 +204,20 @@ function VisualCard({
   cardClass: string;
   mediaClass: string;
   loading?: 'lazy' | 'eager';
+  duplicate?: boolean;
   showExternalArrow?: boolean;
 }) {
   if (!project.image) return null;
 
   return (
     <article className={cardClass}>
-      <button className="gallery-open" type="button" onClick={() => onOpen(index)} aria-label={project.title + ' vergrößern'}>
+      <button
+        className="gallery-open"
+        type="button"
+        tabIndex={duplicate ? -1 : undefined}
+        onClick={() => onOpen(index)}
+        aria-label={project.title + ' vergrößern'}
+      >
         <div className={mediaClass}>
           <img
             src={project.image}
@@ -259,6 +267,7 @@ function ProjectCarousel({
           cardClass={cardClass}
           mediaClass={mediaClass}
           loading={duplicate ? 'eager' : 'lazy'}
+          duplicate={duplicate}
           showExternalArrow={showExternalArrow}
         />
       ))}
