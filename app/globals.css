@@ -1610,3 +1610,27 @@ h1 {
     max-height: calc(100dvh - 20px);
   }
 }
+
+
+/* Final overflow and marquee containment */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.site-header {
+  position: static;
+}
+
+.carousel-viewport.cover-grid,
+.carousel-viewport.creative-grid,
+.carousel-viewport.ai-campaign-grid {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  overflow-x: hidden;
+}
+
+.carousel-set {
+  padding-inline: 0;
+}
