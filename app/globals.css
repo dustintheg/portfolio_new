@@ -1669,3 +1669,12 @@ body {
     flex-basis: calc((100vw - 16px) / 1.25);
   }
 }
+
+
+.carousel-viewport.cover-grid,
+.carousel-viewport.creative-grid,
+.carousel-viewport.ai-campaign-grid {
+  overflow-x: clip;
+  overflow-y: clip;
+  overflow-clip-margin: 0;
+}
