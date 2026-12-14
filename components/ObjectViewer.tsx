@@ -188,6 +188,28 @@ function DeluxeBox({ enabled, centered = false }: { enabled: boolean; centered?:
   );
 }
 
+function useScrollPause() {
+  const [scrolling, setScrolling] = useState(false);
+
+  useEffect(() => {
+    let timeout: number | undefined;
+
+    const handleScroll = () => {
+      setScrolling(true);
+      if (timeout) window.clearTimeout(timeout);
+      timeout = window.setTimeout(() => setScrolling(false), 140);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (timeout) window.clearTimeout(timeout);
+    };
+  }, []);
+
+  return scrolling;
+}
+
 function Scene({ variant, enabled }: { variant: 'award' | 'box' | 'both'; enabled: boolean }) {
   const { viewport } = useThree();
   const compact = viewport.width < 8;
@@ -205,13 +227,14 @@ function Scene({ variant, enabled }: { variant: 'award' | 'box' | 'both'; enable
           <DeluxeBox enabled={enabled} centered={variant === 'box'} />
         </group>
       )}
-      <ContactShadows position={[0, -2.5, 0]} opacity={0.22} scale={9} blur={2.2} far={4} />
+      <ContactShadows frames={1} resolution={256} position={[0, -2.5, 0]} opacity={0.22} scale={9} blur={2.2} far={4} />
     </>
   );
 }
 
 export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 'box' | 'both'; label?: string }) {
   const [enabled, setEnabled] = useState(true);
+  const scrolling = useScrollPause();
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -237,7 +260,7 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
         <ambientLight intensity={2} />
         <pointLight intensity={1.2} position={[5, 5, 5]} />
         <hemisphereLight intensity={1.2} color="#ffffff" groundColor="#444444" position={[0, 5, 0]} />
-        <spotLight intensity={2.5} position={[5, 10, 10]} castShadow shadow-mapSize={[1024, 1024]} />
+        <spotLight intensity={2.5} position={[5, 10, 10]} />
         <pointLight color="#D4AF37" intensity={0.8} position={[-8, -2, 5]} />
         <directionalLight intensity={0.9} position={[0, 5, -10]} />
           <Scene variant={variant} enabled={enabled} />
