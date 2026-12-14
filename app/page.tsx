@@ -45,7 +45,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="content-section" aria-labelledby="covers-title">
+        <section className="content-section" aria-label="Cover Design">
           <div className="section-intro section-intro-label-only">
             <p className="eyebrow">02 / Cover Design</p>
           </div>
