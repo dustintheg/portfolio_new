@@ -1411,3 +1411,70 @@ h1 {
     margin-top: 22px;
   }
 }
+
+
+/* Full-bleed continuous carousel layout */
+.carousel-viewport.cover-grid,
+.carousel-viewport.creative-grid,
+.carousel-viewport.ai-campaign-grid {
+  display: block;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 0;
+  border: 0;
+}
+
+.carousel-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  padding-inline: max(12px, calc((100vw - var(--max-width)) / 2));
+  will-change: scroll-position;
+}
+
+.carousel-track > .cover-card,
+.carousel-track > .creative-card,
+.carousel-track > .ai-campaign-card {
+  flex: 0 0 calc((min(100vw, var(--max-width)) - 72px) / 3.5);
+  min-width: 0;
+  margin-right: 24px;
+}
+
+.carousel-controls {
+  border: 0;
+  margin-top: 28px;
+}
+
+.carousel-controls span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1024px) {
+  .carousel-track > .cover-card,
+  .carousel-track > .creative-card,
+  .carousel-track > .ai-campaign-card {
+    flex-basis: calc((100vw - 48px) / 2.5);
+  }
+}
+
+@media (max-width: 640px) {
+  .carousel-track {
+    padding-inline: 12px;
+  }
+
+  .carousel-track > .cover-card,
+  .carousel-track > .creative-card,
+  .carousel-track > .ai-campaign-card {
+    flex-basis: calc((100vw - 16px) / 1.5);
+    margin-right: 16px;
+  }
+
+  .carousel-controls {
+    margin-top: 22px;
+  }
+}
