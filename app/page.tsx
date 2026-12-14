@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { NavMenu } from '../components/NavMenu';
+import { StreamCounter } from '../components/StreamCounter';
 import { AiCampaignGrid, AppFeature, CoverGrid, CreativeList } from '../components/WorkGrid';
 import { aiCampaignProjects, appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
 
@@ -55,11 +56,7 @@ export default function HomePage() {
         </section>
 
         <section className="content-section stats-section" aria-label="Gesamte Streams">
-          <div className="stream-stat">
-            <p className="eyebrow">Gesamte Streams</p>
-            <strong>300.000.000<span>+</span></strong>
-            <span className="stream-stat-label">Millionen Streams</span>
-          </div>
+          <StreamCounter />
         </section>
 
         <section className="content-section physical-section" aria-label="Physical Work">
