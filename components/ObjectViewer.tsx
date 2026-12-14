@@ -327,7 +327,7 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
         >
           {expanded ? '×' : '↗'}
         </button>
-        {!visible && <div className="viewer-loading">3D-Ansicht wird geladen</div>
+        {!visible && <div className="viewer-loading">3D-Ansicht wird geladen</div>}
         {visible && <Canvas
         dpr={[1, 1.5]}
         camera={{ fov: 45, position: [0, 0.5, 10] }}
