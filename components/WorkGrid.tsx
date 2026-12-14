@@ -64,11 +64,11 @@ export function CoverGrid({ projects }: { projects: Project[] }) {
               ×
             </button>
             <div className="cover-modal-image">
-              <img src={selected.image} alt={selected.title} width={1600} height={1600} />
+              <img src={selected.image || ''} alt={selected.title} width={1600} height={1600} />
             </div>
             <div className="cover-modal-meta">
               <h3>{selected.title}</h3>
-              <a href={selected.external} target="_blank" rel="noreferrer">
+              <a href={selected.external || '#'} target="_blank" rel="noreferrer">
                 Auf Spotify ansehen ↗
               </a>
             </div>
