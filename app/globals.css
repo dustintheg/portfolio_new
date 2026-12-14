@@ -1174,3 +1174,139 @@ h3 {
 h1 {
   letter-spacing: -0.02em;
 }
+
+
+/* Requested layout-only refinement */
+.wordmark {
+  text-transform: lowercase;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.hero-section {
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  align-items: start;
+  gap: 64px;
+  min-height: calc(100svh - 72px);
+  padding-block: clamp(72px, 12vw, 160px) 128px;
+}
+
+.hero-copy {
+  max-width: none;
+}
+
+.hero-section h1 {
+  text-transform: none;
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 0.92;
+}
+
+.hero-profile {
+  max-width: 34rem;
+  padding-top: clamp(8px, 4vw, 48px);
+}
+
+.hero-about {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  text-wrap: pretty;
+}
+
+.hero-about strong {
+  color: var(--text);
+}
+
+.hero-skills {
+  margin-top: 48px;
+}
+
+.hero-skills ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--text);
+}
+
+.stats-section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+.stats-section .stream-stat {
+  margin-top: 0;
+}
+
+.creative-grid,
+.ai-campaign-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+.creative-grid::-webkit-scrollbar,
+.ai-campaign-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.creative-card,
+.ai-campaign-card {
+  flex: 0 0 calc((100% - 48px) / 3);
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1024px) {
+  .hero-section {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-block: 72px 96px;
+  }
+
+  .hero-profile {
+    padding-top: 0;
+    max-width: 40rem;
+  }
+
+  .creative-card,
+  .ai-campaign-card {
+    flex-basis: calc((100% - 24px) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .wordmark {
+    max-width: 76%;
+    font-size: 0.68rem;
+  }
+
+  .hero-section {
+    min-height: auto;
+    padding-block: 64px 88px;
+  }
+
+  .hero-section h1 {
+    font-size: clamp(3.35rem, 17vw, 6rem);
+  }
+
+  .creative-grid,
+  .ai-campaign-grid {
+    gap: 16px;
+  }
+
+  .creative-card,
+  .ai-campaign-card {
+    flex-basis: 80%;
+  }
+}
