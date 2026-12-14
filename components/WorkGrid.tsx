@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Project } from '../data/projects';
 
 function ImageLightbox({
@@ -98,6 +98,90 @@ function useGalleryState(items: Project[]) {
   return { selectedIndex, open, close, navigate };
 }
 
+function CarouselControls({
+  label,
+  index,
+  maxIndex,
+  onNavigate
+}: {
+  label: string;
+  index: number;
+  maxIndex: number;
+  onNavigate: (direction: number) => void;
+}) {
+  return (
+    <div className="carousel-controls" aria-label={label + ' Navigation'}>
+      <button
+        type="button"
+        onClick={() => onNavigate(-1)}
+        disabled={index === 0}
+        aria-label="Vorherige Projekte"
+      >
+        ←
+      </button>
+      <span>{String(index + 1).padStart(2, '0')} / {String(maxIndex + 1).padStart(2, '0')}</span>
+      <button
+        type="button"
+        onClick={() => onNavigate(1)}
+        disabled={index === maxIndex}
+        aria-label="Nächste Projekte"
+      >
+        →
+      </button>
+    </div>
+  );
+}
+
+function useHorizontalCarousel(itemCount: number) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [maxIndex, setMaxIndex] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const measure = () => {
+      const firstCard = container.children[0] as HTMLElement | undefined;
+      const secondCard = container.children[1] as HTMLElement | undefined;
+      if (!firstCard) return;
+
+      const step = secondCard
+        ? secondCard.offsetLeft - firstCard.offsetLeft
+        : firstCard.offsetWidth;
+      const max = step > 0
+        ? Math.max(0, Math.ceil((container.scrollWidth - container.clientWidth) / step))
+        : 0;
+
+      setMaxIndex(max);
+      setIndex((current) => Math.min(current, max));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [itemCount]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const card = container?.children[index] as HTMLElement | undefined;
+    if (!container || !card) return;
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    container.scrollTo({
+      left: Math.min(card.offsetLeft, maxScroll),
+      behavior: 'smooth'
+    });
+  }, [index]);
+
+  const navigate = (direction: number) => {
+    setIndex((current) => Math.max(0, Math.min(maxIndex, current + direction)));
+  };
+
+  return { containerRef, index, maxIndex, navigate };
+}
+
 function VisualCard({
   project,
   index,
@@ -168,10 +252,11 @@ export function CoverGrid({ projects }: { projects: Project[] }) {
 
 export function CreativeList({ projects }: { projects: Project[] }) {
   const gallery = useGalleryState(projects);
+  const carousel = useHorizontalCarousel(projects.length);
 
   return (
     <>
-      <div className="creative-grid">
+      <div className="creative-grid" ref={carousel.containerRef}>
         {projects.map((project, index) => (
           <VisualCard
             key={project.slug}
@@ -183,6 +268,12 @@ export function CreativeList({ projects }: { projects: Project[] }) {
           />
         ))}
       </div>
+      <CarouselControls
+        label="Creatives"
+        index={carousel.index}
+        maxIndex={carousel.maxIndex}
+        onNavigate={carousel.navigate}
+      />
       <ImageLightbox
         items={projects}
         selectedIndex={gallery.selectedIndex}
@@ -195,10 +286,11 @@ export function CreativeList({ projects }: { projects: Project[] }) {
 
 export function AiCampaignGrid({ projects }: { projects: Project[] }) {
   const gallery = useGalleryState(projects);
+  const carousel = useHorizontalCarousel(projects.length);
 
   return (
     <>
-      <div className="ai-campaign-grid">
+      <div className="ai-campaign-grid" ref={carousel.containerRef}>
         {projects.map((project, index) => (
           <VisualCard
             key={project.slug}
@@ -210,6 +302,12 @@ export function AiCampaignGrid({ projects }: { projects: Project[] }) {
           />
         ))}
       </div>
+      <CarouselControls
+        label="AI Campaign"
+        index={carousel.index}
+        maxIndex={carousel.maxIndex}
+        onNavigate={carousel.navigate}
+      />
       <ImageLightbox
         items={projects}
         selectedIndex={gallery.selectedIndex}
