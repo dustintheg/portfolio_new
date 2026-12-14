@@ -1,8 +1,8 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { NavMenu } from '../components/NavMenu';
-import { AppFeature, CoverGrid, CreativeList } from '../components/WorkGrid';
-import { appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
+import { AiCampaignGrid, AppFeature, CoverGrid, CreativeList } from '../components/WorkGrid';
+import { aiCampaignProjects, appProject, creativeProjects, coverProjects, physicalProjects } from '../data/projects';
 
 const ObjectViewer = dynamic(
   () => import('../components/ObjectViewer').then((module) => module.ObjectViewer),
@@ -62,15 +62,23 @@ export default function HomePage() {
             <p className="eyebrow">03 / Creatives</p>
           </div>
           <CreativeList projects={creativeProjects} />
-          <div className="app-block">
-            <div className="subsection-heading"><span>App</span><span>04 / 01</span></div>
-            <AppFeature project={appProject} />
+        </section>
+
+        <section className="content-section" aria-label="AI Campaign">
+          <div className="section-intro section-intro-label-only">
+            <p className="eyebrow">04 / AI Campaign</p>
           </div>
+          <AiCampaignGrid projects={aiCampaignProjects} />
+        </section>
+
+        <section className="content-section app-section" aria-label="AstroHabit App">
+          <div className="subsection-heading"><span>App</span><span>05 / 01</span></div>
+          <AppFeature project={appProject} />
         </section>
 
         <section className="content-section about-section" id="about" aria-labelledby="about-title">
           <div className="about-grid">
-            <p className="eyebrow">04 / About</p>
+            <p className="eyebrow">06 / About</p>
             <div>
               <h2 id="about-title">Design mit Haltung<br />und eigener Handschrift.</h2>
               <p className="about-lede">Mein Name ist <strong>Dustin</strong>, ich bin 23 Jahre alt und Designer aus Leidenschaft. Ob Cover für Musik, Streetwear oder Goldplatten – ich liebe es, kreative Ideen visuell umzusetzen und einzigartige Designs zu erschaffen. Seit über 10 Jahren designe ich bereits und habe dabei zahlreiche Kunden glücklich machen können.</p>
@@ -88,7 +96,7 @@ export default function HomePage() {
         </section>
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <p className="eyebrow">05 / Contact</p>
+          <p className="eyebrow">07 / Contact</p>
           <h2 id="contact-title">Lass uns etwas<br />Eigenes gestalten.</h2>
           <a className="contact-email" href="mailto:dustinseehawer@icloud.com">dustinseehawer@icloud.com</a>
         </section>
