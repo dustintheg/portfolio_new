@@ -35,7 +35,7 @@ export default function HomePage() {
           </div>
 
           <div className="hero-profile">
-            <p className="hero-about">Mein Name ist <strong>Dustin</strong>, ich bin 24 Jahre alt und mache Grafikdesign seit ich 13 bin. Ob Cover für Musik, Streetwear oder Creatives</p>
+            <p className="hero-about">Mein Name ist <strong>Dustin</strong>, ich bin 24 Jahre alt und liebe Grafikdesign seit ich 13 bin. Ob Cover für Musik, Streetwear oder Creatives</p>
             <div className="hero-skills">
               <p className="eyebrow">SKILLS</p>
               <ul>
