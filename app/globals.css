@@ -1634,3 +1634,38 @@ body {
 .carousel-set {
   padding-inline: 0;
 }
+
+
+/* Full-width carousel edge alignment */
+.carousel-viewport.cover-grid,
+.carousel-viewport.creative-grid,
+.carousel-viewport.ai-campaign-grid {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  overflow-x: hidden;
+}
+
+.carousel-set {
+  padding-inline: 0;
+}
+
+.carousel-set > .cover-card,
+.carousel-set > .creative-card {
+  flex-basis: calc((100vw - 72px) / 3.5);
+}
+
+.carousel-set > .ai-campaign-card {
+  flex-basis: calc((100vw - 48px) / 2.5);
+}
+
+@media (max-width: 640px) {
+  .carousel-set > .cover-card,
+  .carousel-set > .creative-card {
+    flex-basis: calc((100vw - 16px) / 1.5);
+  }
+
+  .carousel-set > .ai-campaign-card {
+    flex-basis: calc((100vw - 16px) / 1.25);
+  }
+}
