@@ -49,7 +49,6 @@ export default function HomePage() {
           <div className="section-intro section-intro-label-only">
             <p className="eyebrow">02 / Cover Design</p>
           </div>
-          <h2 id="covers-title" className="sr-only">Cover Design</h2>
           <CoverGrid projects={coverProjects} />
           <div className="stream-stat" aria-label="Mehr als 300 Millionen Streams">
             <p className="eyebrow">Gesamte Streams</p>
@@ -58,7 +57,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="content-section" aria-labelledby="creatives-title">
+        <section className="content-section" aria-label="Creatives">
           <div className="section-intro section-intro-label-only">
             <p className="eyebrow">03 / Creatives</p>
           </div>
