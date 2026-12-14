@@ -188,6 +188,30 @@ function DeluxeBox({ enabled, centered = false }: { enabled: boolean; centered?:
   );
 }
 
+function useViewerVisibility(ref: React.MutableRefObject<HTMLDivElement | null>) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    if (!('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: '320px 0px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return visible;
+}
+
 function useScrollPause() {
   const [scrolling, setScrolling] = useState(false);
 
@@ -233,8 +257,19 @@ function Scene({ variant, enabled }: { variant: 'award' | 'box' | 'both'; enable
 }
 
 export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 'box' | 'both'; label?: string }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(true);
+  const [mobile, setMobile] = useState(false);
   const scrolling = useScrollPause();
+  const visible = useViewerVisibility(shellRef);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)');
+    const syncMobile = () => setMobile(media.matches);
+    syncMobile();
+    media.addEventListener('change', syncMobile);
+    return () => media.removeEventListener('change', syncMobile);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -246,11 +281,13 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
 
   return (
     <ViewerErrorBoundary>
-      <div className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
-        <Canvas
-        dpr={[1, 2]}
+      <div ref={shellRef} className="viewer-shell" aria-label={label || 'Interaktiver 3D-Viewer'}>
+        {!visible && <div className="viewer-loading">3D-Ansicht wird geladen</div>}
+        {visible && <Canvas
+        dpr={[1, 1.5]}
         camera={{ fov: 45, position: [0, 0.5, 10] }}
-        gl={{ antialias: true, alpha: true }}
+        frameloop={scrolling ? 'never' : 'always'}
+        gl={{ antialias: !mobile, alpha: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1;
@@ -264,7 +301,7 @@ export function ObjectViewer({ variant = 'both', label }: { variant?: 'award' | 
         <pointLight color="#D4AF37" intensity={0.8} position={[-8, -2, 5]} />
         <directionalLight intensity={0.9} position={[0, 5, -10]} />
           <Scene variant={variant} enabled={enabled} />
-        </Canvas>
+        </Canvas>}
       </div>
     </ViewerErrorBoundary>
   );
