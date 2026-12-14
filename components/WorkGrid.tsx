@@ -126,10 +126,8 @@ function useMarqueeCarousel(direction: 1 | -1) {
       const delta = Math.min(time - lastTime, 32);
       lastTime = time;
 
-      if (!paused) {
-        viewport.scrollLeft += direction * delta * 0.035;
-        resetPosition();
-      }
+      viewport.scrollLeft += direction * delta * 0.035;
+      resetPosition();
 
       frame = requestAnimationFrame(tick);
     };
